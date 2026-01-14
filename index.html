@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>🎉 Doğum Günün Kutlu Olsun 🎉</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  margin:0;
+  font-family:'Comic Sans MS','Poppins',cursive;
+  background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+  overflow:hidden;
+  text-align:center;
+}
+.container{position:relative;z-index:2;padding:40px 20px;}
+h1{font-size:3rem;color:#fff;animation:pop 1s;}
+p{font-size:1.4rem;color:#fff;}
+input,textarea,button{
+  width:90%;max-width:400px;
+  padding:12px;margin:8px;
+  border-radius:12px;border:none;font-size:1rem;
+}
+button{background:#ff4081;color:#fff;font-weight:bold;}
+.birthday-card{display:none;animation:fadeIn 1.5s;}
+.balloon{
+  position:absolute;bottom:-150px;
+  width:60px;height:80px;border-radius:50%;
+  animation:floatUp 8s linear infinite;
+}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+@keyframes floatUp{to{transform:translateY(-120vh)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="container">
+  <div id="form">
+    <h1>🎂 Doğum Günü Kutlama 🎂</h1>
+    <input id="name" value="Funda🥳">
+    <textarea id="msg">Doğum günün kutlu olsun 🎉
+Umarım senin için güzel bir yıl olur.</textarea>
+    <button onclick="start()">🎉 Kutlamayı Başlat</button>
+  </div>
+
+  <div class="birthday-card" id="card">
+    <h1 id="title"></h1>
+    <p id="text"></p>
+
+    <button onclick="music()">🔊 Müziği Başlat</button><br>
+    <a href="https://open.spotify.com/search/Attention%20Charlie%20Puth" target="_blank">🎧 Spotify Attention</a><br>
+    <a href="https://www.youtube.com/results?search_query=Charlie+Puth+Attention" target="_blank">📺 YouTube Attention</a>
+  </div>
+</div>
+
+<audio id="song" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/30/audio_7b7c2f4c58.mp3">
+</audio>
+
+<script>
+function start(){
+  const n=name.value,m=msg.value;
+  history.pushState({},'',`?name=${encodeURIComponent(n)}&msg=${encodeURIComponent(m)}`);
+  show(n,m);
+}
+function show(n,m){
+  form.style.display='none';
+  card.style.display='block';
+  title.innerText='🎉 '+n+' 🎉';
+  text.innerText=m;
+  balloons();confetti();countdown();
+}
+function balloons(){
+  for(let i=0;i<15;i++){
+    let b=document.createElement('div');
+    b.className='balloon';
+    b.style.left=Math.random()*100+'vw';
+    b.style.background=`hsl(${Math.random()*360},80%,60%)`;
+    document.body.appendChild(b);
+  }
+}
+function countdown(){
+  let c=3;
+  let t=document.createElement('h1');
+  card.prepend(t);
+  let i=setInterval(()=>{
+    t.innerText=c>0?c:'🎂🎉 SÜRPRİZ!';
+    if(c--<0){clearInterval(i);hearts();}
+  },700);
+}
+function hearts(){
+  for(let i=0;i<80;i++){
+    let e=document.createElement('div');
+    e.innerText=['💖','🎉','🎂','✨'][Math.random()*4|0];
+    e.style.position='fixed';
+    e.style.left=Math.random()*100+'vw';
+    e.style.top='100vh';
+    e.style.fontSize='2rem';
+    e.style.animation='floatUp 3s linear';
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(),3000);
+  }
+}
+function music(){song.play();}
+const cv=confettiCanvas=document.getElementById('confetti');
+const ctx=cv.getContext('2d');
+cv.width=innerWidth;cv.height=innerHeight;
+let parts=[];
+function confetti(){
+  for(let i=0;i<150;i++)
+    parts.push({x:Math.random()*cv.width,y:-20,r:Math.random()*6+2,c:`hsl(${Math.random()*360},100%,50%)`});
+  animate();
+}
+function animate(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{
+    ctx.fillStyle=p.c;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y+=3,p.r,0,Math.PI*2);
+    ctx.fill();
+    if(p.y>cv.height)p.y=-10;
+  });
+  requestAnimationFrame(animate);
+}
+const q=new URLSearchParams(location.search);
+if(q.get('name'))show(q.get('name'),q.get('msg'));
+</script>
+
+</body>
+</html>
